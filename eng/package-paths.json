@@ -1,0 +1,81 @@
+{
+  "IATec.Shared.Net.Report.Abstractions": {
+    "paths": [
+      "src/IATec.Shared.Net.Report.Abstractions/**",
+      "src/Compat/**"
+    ],
+    "dependencies": []
+  },
+  "IATec.Shared.Net.Report.Core": {
+    "paths": [
+      "src/IATec.Shared.Net.Report.Core/**",
+      "src/Compat/**"
+    ],
+    "dependencies": [
+      "IATec.Shared.Net.Report.Abstractions"
+    ]
+  },
+  "IATec.Shared.Net.Report.QuestPdf": {
+    "paths": [
+      "src/IATec.Shared.Net.Report.QuestPdf/**",
+      "src/Compat/**"
+    ],
+    "dependencies": [
+      "IATec.Shared.Net.Report.Abstractions",
+      "IATec.Shared.Net.Report.Core"
+    ]
+  },
+  "IATec.Shared.Net.Report.AspNetCore": {
+    "paths": [
+      "src/IATec.Shared.Net.Report.AspNetCore/**"
+    ],
+    "dependencies": [
+      "IATec.Shared.Net.Report.Abstractions",
+      "IATec.Shared.Net.Report.Core"
+    ]
+  },
+  "IATec.Shared.Net.Report.Tests.NetCore": {
+    "paths": [
+      "tests/IATec.Shared.Net.Report.Tests.NetCore/**"
+    ],
+    "dependencies": [
+      "IATec.Shared.Net.Report.Abstractions",
+      "IATec.Shared.Net.Report.Core",
+      "IATec.Shared.Net.Report.QuestPdf",
+      "IATec.Shared.Net.Report.AspNetCore",
+      "IATec.Shared.Net.Report.Samples"
+    ]
+  },
+  "IATec.Shared.Net.Report.Samples": {
+    "paths": [
+      "samples/IATec.Shared.Net.Report.Samples/**"
+    ],
+    "dependencies": [
+      "IATec.Shared.Net.Report.Abstractions",
+      "IATec.Shared.Net.Report.Core",
+      "IATec.Shared.Net.Report.QuestPdf",
+      "IATec.Shared.Net.Report.AspNetCore"
+    ]
+  },
+  "IATec.Shared.Net.Report.Tests.NetFramework": {
+    "paths": [
+      "tests/IATec.Shared.Net.Report.Tests.NetFramework/**",
+      "src/Compat/**"
+    ],
+    "dependencies": [
+      "IATec.Shared.Net.Report.Abstractions",
+      "IATec.Shared.Net.Report.Core",
+      "IATec.Shared.Net.Report.QuestPdf"
+    ]
+  },
+  "IATec.Shared.Net.Report.PackageSmoke": {
+    "paths": [
+      "tests/IATec.Shared.Net.Report.PackageSmoke/**"
+    ],
+    "dependencies": [
+      "IATec.Shared.Net.Report.Abstractions",
+      "IATec.Shared.Net.Report.Core",
+      "IATec.Shared.Net.Report.QuestPdf"
+    ]
+  }
+}

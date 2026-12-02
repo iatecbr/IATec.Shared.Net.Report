@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="120" viewBox="0 0 440 120">
+  <rect x="0" y="0" width="440" height="120" rx="18" fill="#0B1F3A"/>
+  <circle cx="62" cy="60" r="36" fill="#10B7A5"/>
+  <path d="M42 74 L55 58 L68 66 L84 40" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="118" y="58" font-family="Lato, sans-serif" font-size="33" font-weight="800" fill="#FFFFFF">NORTHSTAR</text>
+  <text x="120" y="88" font-family="Lato, sans-serif" font-size="18" letter-spacing="4" fill="#8EDFD5">HOLDINGS</text>
+</svg>

@@ -1,0 +1,29 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <DeterministicTimestamp>true</DeterministicTimestamp>
+    <!-- CI builds use deterministic paths, SourceLink-friendly output and locked restore (packages.lock.json). -->
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' OR '$(TF_BUILD)' == 'True' OR '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/iatecbr/IATec.Shared.Net.Report</RepositoryUrl>
+    <Authors>IATec</Authors>
+    <Company>IATec</Company>
+    <Copyright>Copyright © IATec 2026</Copyright>
+    <!-- XML docs (CS1591) are required as errors in Release for publishable packages (Requirement 9.7/9.8). -->
+    <NoWarn Condition="'$(Configuration)' != 'Release' OR '$(IsPackable)' == 'false'">$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

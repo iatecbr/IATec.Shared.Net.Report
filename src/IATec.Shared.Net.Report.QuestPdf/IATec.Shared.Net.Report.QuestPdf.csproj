@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net481</TargetFrameworks>
+    <PackageId>IATec.Shared.Net.Report.QuestPdf</PackageId>
+    <Title>IATec.Shared.Net.Report QuestPDF Adapter</Title>
+    <Description>QuestPDF adapter for report rendering: documents, components, themes and renderers.</Description>
+    <PackageTags>report;questpdf;renderer;pdf</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <ProjectReference Include="..\IATec.Shared.Net.Report.Abstractions\IATec.Shared.Net.Report.Abstractions.csproj" />
+    <ProjectReference Include="..\IATec.Shared.Net.Report.Core\IATec.Shared.Net.Report.Core.csproj" />
+    <PackageReference Include="QuestPDF" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="CHANGELOG.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <Import Project="..\Compat\Compat.props" />
+</Project>

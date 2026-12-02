@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <!-- Rules that do not fit an executable ASP.NET Core app:
+         CA1515 (public types in an app) and CA2007 (ConfigureAwait in HTTP handlers,
+         which must stay on the request context). Scoped to the Samples project only. -->
+    <NoWarn>$(NoWarn);CA1515;CA2007</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\IATec.Shared.Net.Report.Abstractions\IATec.Shared.Net.Report.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\IATec.Shared.Net.Report.Core\IATec.Shared.Net.Report.Core.csproj" />
+    <ProjectReference Include="..\..\src\IATec.Shared.Net.Report.QuestPdf\IATec.Shared.Net.Report.QuestPdf.csproj" />
+    <ProjectReference Include="..\..\src\IATec.Shared.Net.Report.AspNetCore\IATec.Shared.Net.Report.AspNetCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Local asset used by the catalog sample; copied next to the app so the
+         configured asset root (AppContext.BaseDirectory/assets) can resolve it. -->
+    <None Include="assets\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

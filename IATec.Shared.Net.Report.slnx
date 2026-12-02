@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/IATec.Shared.Net.Report.Samples/IATec.Shared.Net.Report.Samples.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/IATec.Shared.Net.Report.Abstractions/IATec.Shared.Net.Report.Abstractions.csproj" />
+    <Project Path="src/IATec.Shared.Net.Report.AspNetCore/IATec.Shared.Net.Report.AspNetCore.csproj" />
+    <Project Path="src/IATec.Shared.Net.Report.Core/IATec.Shared.Net.Report.Core.csproj" />
+    <Project Path="src/IATec.Shared.Net.Report.QuestPdf/IATec.Shared.Net.Report.QuestPdf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IATec.Shared.Net.Report.Tests.NetCore/IATec.Shared.Net.Report.Tests.NetCore.csproj" />
+    <Project Path="tests/IATec.Shared.Net.Report.Tests.NetFramework/IATec.Shared.Net.Report.Tests.NetFramework.csproj" />
+  </Folder>
+</Solution>

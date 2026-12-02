@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "iatec.shared.net.report.abstractions": {
+        "type": "Project",
+        "dependencies": {
+          "FluentResults": "[4.0.0, )"
+        }
+      },
+      "iatec.shared.net.report.aspnetcore": {
+        "type": "Project",
+        "dependencies": {
+          "IATec.Shared.Net.Report.Abstractions": "[1.0.0, )",
+          "IATec.Shared.Net.Report.Core": "[1.0.0, )"
+        }
+      },
+      "iatec.shared.net.report.core": {
+        "type": "Project",
+        "dependencies": {
+          "IATec.Shared.Net.Report.Abstractions": "[1.0.0, )"
+        }
+      },
+      "iatec.shared.net.report.questpdf": {
+        "type": "Project",
+        "dependencies": {
+          "IATec.Shared.Net.Report.Abstractions": "[1.0.0, )",
+          "IATec.Shared.Net.Report.Core": "[1.0.0, )",
+          "QuestPDF": "[2025.1.1, )"
+        }
+      },
+      "FluentResults": {
+        "type": "CentralTransitive",
+        "requested": "[4.0.0, )",
+        "resolved": "4.0.0",
+        "contentHash": "wKfdLvDnDVhXlSreU7u/NFNHH6EfoOhAloEID4ePAyk+ZliowKZJvX+aCL4hxhFc9Jj74t62amS4LyOYTjXGCg=="
+      },
+      "QuestPDF": {
+        "type": "CentralTransitive",
+        "requested": "[2025.1.1, )",
+        "resolved": "2025.1.1",
+        "contentHash": "LoYayhhC5G4foX0gtCFiQ5CUinPL0TmU6jBuFH8Wh0/yWcoA8CD3/Kn7ux+moWWzK71zxyGX++8g9N8iwNYdOg=="
+      }
+    }
+  }
+}

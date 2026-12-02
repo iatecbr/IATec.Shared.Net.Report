@@ -1,0 +1,90 @@
+<Project>
+  <!-- Independent Semantic Versioning per PackageId from eng/versions.json (Requirement 10.1-10.4) -->
+  <PropertyGroup Condition="'$(IsPackable)' != 'false' AND '$(PackageId)' != '' AND Exists('$(MSBuildThisFileDirectory)eng/versions.json')">
+    <_VersionsJsonContent>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)eng/versions.json'))</_VersionsJsonContent>
+    <_ResolvedPackageVersion>$([System.Text.RegularExpressions.Regex]::Match($(_VersionsJsonContent), '"$(PackageId)"\s*:\s*\{\s*"version"\s*:\s*"([^"]+)"').Groups[1].Value)</_ResolvedPackageVersion>
+    <PackageVersion Condition="'$(_ResolvedPackageVersion)' != ''">$(_ResolvedPackageVersion)</PackageVersion>
+    <Version Condition="'$(_ResolvedPackageVersion)' != ''">$(_ResolvedPackageVersion)</Version>
+  </PropertyGroup>
+
+  <!-- Pack root LICENSE and THIRD-PARTY-NOTICES.md into every publishable NuGet package -->
+  <ItemGroup Condition="'$(IsPackable)' != 'false' AND '$(PackageId)' != ''">
+    <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+  <!-- Enforce [validated, next-major) version ranges for internal project references between the report packages (Requirement 14.5-14.8) -->
+  <Target Name="_ApplyInternalDependencyMajorBounds"
+          AfterTargets="_GetProjectReferenceVersions"
+          Condition="'$(IsPackable)' != 'false'">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)"
+                                      Condition="'%(_ProjectReferencesWithVersions.ProjectVersion)' != '' AND !$([System.String]::Copy('%(_ProjectReferencesWithVersions.ProjectVersion)').StartsWith('['))">
+        <ProjectVersion>[%(_ProjectReferencesWithVersions.ProjectVersion), $([MSBuild]::Add($([System.Int32]::Parse($([System.String]::Copy('%(_ProjectReferencesWithVersions.ProjectVersion)').Split('.')[0]))), 1)).0.0)</ProjectVersion>
+      </_ProjectReferencesWithVersions>
+    </ItemGroup>
+  </Target>
+
+  <Target Name="ValidatePackageVersionEntry" BeforeTargets="Build" Condition="'$(IsPackable)' != 'false' AND '$(PackageId)' != '' AND Exists('$(MSBuildThisFileDirectory)eng/versions.json')">
+    <Error Condition="'$(_ResolvedPackageVersion)' == ''" Text="eng/versions.json has no entry with a version for package $(PackageId)." />
+  </Target>
+  <Target Name="ValidateProjectStructure" BeforeTargets="Build" Condition="'$(BuildingInsideVisualStudio)' != 'true'">
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Abstractions/Models')" Text="IATec.Shared.Net.Report.Abstractions must have the folder Models" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Abstractions/Requests')" Text="IATec.Shared.Net.Report.Abstractions must have the folder Requests" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Abstractions/Results')" Text="IATec.Shared.Net.Report.Abstractions must have the folder Results" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Abstractions/Interfaces')" Text="IATec.Shared.Net.Report.Abstractions must have the folder Interfaces" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Abstractions/Rendering')" Text="IATec.Shared.Net.Report.Abstractions must have the folder Rendering" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Core/Generation')" Text="IATec.Shared.Net.Report.Core must have the folder Generation" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Core/Registry')" Text="IATec.Shared.Net.Report.Core must have the folder Registry" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Core/Validation')" Text="IATec.Shared.Net.Report.Core must have the folder Validation" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Core/Localization')" Text="IATec.Shared.Net.Report.Core must have the folder Localization" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.Core/Assets')" Text="IATec.Shared.Net.Report.Core must have the folder Assets" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.QuestPdf/Documents')" Text="IATec.Shared.Net.Report.QuestPdf must have the folder Documents" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.QuestPdf/Components')" Text="IATec.Shared.Net.Report.QuestPdf must have the folder Components" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.QuestPdf/Themes')" Text="IATec.Shared.Net.Report.QuestPdf must have the folder Themes" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.QuestPdf/Renderers')" Text="IATec.Shared.Net.Report.QuestPdf must have the folder Renderers" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.QuestPdf/Configuration')" Text="IATec.Shared.Net.Report.QuestPdf must have the folder Configuration" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.AspNetCore/DependencyInjection')" Text="IATec.Shared.Net.Report.AspNetCore must have the folder DependencyInjection" />
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)src/IATec.Shared.Net.Report.AspNetCore/HttpResults')" Text="IATec.Shared.Net.Report.AspNetCore must have the folder HttpResults" />
+  </Target>
+
+  <Target Name="ValidateNoQuestPdfReferences" BeforeTargets="Build" Condition="'$(MSBuildProjectName)' != 'IATec.Shared.Net.Report.QuestPdf' AND '$(MSBuildProjectName)' != 'IATec.Shared.Net.Report.Samples' AND '$(MSBuildProjectName)' != 'IATec.Shared.Net.Report.Tests.NetCore' AND '$(MSBuildProjectName)' != 'IATec.Shared.Net.Report.Tests.NetFramework'">
+    <ItemGroup>
+      <_QuestPdfRefs Include="@(PackageReference)" Condition="'%(Identity)' == 'QuestPDF'" />
+      <_QuestPdfProjectRefs Include="@(ProjectReference)" Condition="'%(Filename)' == 'IATec.Shared.Net.Report.QuestPdf'" />
+    </ItemGroup>
+    <Error Condition="@(_QuestPdfRefs->Count()) > 0" Text="Project $(MSBuildProjectName) must not reference QuestPDF directly. Use the IATec.Shared.Net.Report.QuestPdf adapter." />
+    <Error Condition="@(_QuestPdfProjectRefs->Count()) > 0" Text="Project $(MSBuildProjectName) must not reference IATec.Shared.Net.Report.QuestPdf. Only QuestPdf, Samples and the test projects may reference it." />
+  </Target>
+
+  <Target Name="ValidateAbstractionsNoReferences" BeforeTargets="Build" Condition="'$(MSBuildProjectName)' == 'IATec.Shared.Net.Report.Abstractions'">
+    <ItemGroup>
+      <_ProjectRefs Include="@(ProjectReference)" />
+    </ItemGroup>
+    <Error Condition="@(_ProjectRefs->Count()) > 0" Text="IATec.Shared.Net.Report.Abstractions must not have project references to other projects in the solution." />
+  </Target>
+
+  <Target Name="ValidateCoreReferences" BeforeTargets="Build" Condition="'$(MSBuildProjectName)' == 'IATec.Shared.Net.Report.Core'">
+    <ItemGroup>
+      <_AllowedRefs Include="@(ProjectReference)" Condition="'%(Filename)' == 'IATec.Shared.Net.Report.Abstractions'" />
+      <_DisallowedRefs Include="@(ProjectReference)" Condition="'%(Filename)' != 'IATec.Shared.Net.Report.Abstractions'" />
+    </ItemGroup>
+    <Error Condition="@(_DisallowedRefs->Count()) > 0" Text="IATec.Shared.Net.Report.Core may only reference IATec.Shared.Net.Report.Abstractions." />
+  </Target>
+
+  <Target Name="ValidateQuestPdfReferences" BeforeTargets="Build" Condition="'$(MSBuildProjectName)' == 'IATec.Shared.Net.Report.QuestPdf'">
+    <ItemGroup>
+      <_AllowedRefs Include="@(ProjectReference)" Condition="'%(Filename)' == 'IATec.Shared.Net.Report.Abstractions' OR '%(Filename)' == 'IATec.Shared.Net.Report.Core'" />
+      <_DisallowedRefs Include="@(ProjectReference)" Condition="'%(Filename)' != 'IATec.Shared.Net.Report.Abstractions' AND '%(Filename)' != 'IATec.Shared.Net.Report.Core'" />
+    </ItemGroup>
+    <Error Condition="@(_DisallowedRefs->Count()) > 0" Text="IATec.Shared.Net.Report.QuestPdf may only reference IATec.Shared.Net.Report.Abstractions and IATec.Shared.Net.Report.Core." />
+  </Target>
+
+  <Target Name="ValidateAspNetCoreReferences" BeforeTargets="Build" Condition="'$(MSBuildProjectName)' == 'IATec.Shared.Net.Report.AspNetCore'">
+    <ItemGroup>
+      <_AllowedRefs Include="@(ProjectReference)" Condition="'%(Filename)' == 'IATec.Shared.Net.Report.Abstractions' OR '%(Filename)' == 'IATec.Shared.Net.Report.Core'" />
+      <_DisallowedRefs Include="@(ProjectReference)" Condition="'%(Filename)' != 'IATec.Shared.Net.Report.Abstractions' AND '%(Filename)' != 'IATec.Shared.Net.Report.Core'" />
+    </ItemGroup>
+    <Error Condition="@(_DisallowedRefs->Count()) > 0" Text="IATec.Shared.Net.Report.AspNetCore may only reference IATec.Shared.Net.Report.Abstractions and IATec.Shared.Net.Report.Core." />
+  </Target>
+</Project>

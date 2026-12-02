@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Consumes the packed .nupkg files (not project references) from a .NET Framework 4.8.1 x64 console app,
+    the way a real net481 consumer would. Run it with eng/scripts/run-package-smoke.ps1 on Windows.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net481</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <!-- Consumer-style project: versions come from the packages being validated, not from the repository. -->
+    <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
+    <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
+    <NoWarn>$(NoWarn);CA2007;CA1031;CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="IATec.Shared.Net.Report.Abstractions" Version="$(SmokePackageVersion)" />
+    <PackageReference Include="IATec.Shared.Net.Report.Core" Version="$(SmokePackageVersion)" />
+    <PackageReference Include="IATec.Shared.Net.Report.QuestPdf" Version="$(SmokePackageVersion)" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,94 @@
+# CI for IATec.Shared.Net.Report. TF_BUILD is set by Azure Pipelines, which turns on ContinuousIntegrationBuild
+# (deterministic build) and locked restore, so packages.lock.json must be up to date.
+trigger:
+  branches:
+    include: [main]
+pr:
+  branches:
+    include: [main]
+
+variables:
+  buildConfiguration: Release
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+stages:
+  - stage: Build
+    displayName: Build, test and pack
+    jobs:
+      - job: linux
+        displayName: Build and test (net10.0)
+        pool:
+          vmImage: ubuntu-latest
+        steps:
+          - task: UseDotNet@2
+            displayName: Install the SDK pinned in global.json
+            inputs:
+              packageType: sdk
+              useGlobalJson: true
+          - script: dotnet tool restore
+            displayName: Restore local tools
+          - script: dotnet restore IATec.Shared.Net.Report.slnx
+            displayName: Restore (locked)
+          - script: dotnet build IATec.Shared.Net.Report.slnx -c $(buildConfiguration) --no-restore
+            displayName: Build (warnings are errors)
+          - script: >
+              dotnet test IATec.Shared.Net.Report.slnx -c $(buildConfiguration) --no-build
+              --collect:"XPlat Code Coverage" --results-directory $(Agent.TempDirectory)/coverage
+              --logger "trx;LogFileName=tests.trx"
+            displayName: Test with coverage
+          - script: >
+              dotnet reportgenerator
+              -reports:"$(Agent.TempDirectory)/coverage/**/coverage.cobertura.xml"
+              -targetdir:"$(Build.ArtifactStagingDirectory)/coverage"
+              -reporttypes:"Cobertura;HtmlInline_AzurePipelines;TextSummary"
+            displayName: Merge coverage
+          - task: PublishTestResults@2
+            displayName: Publish test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: VSTest
+              testResultsFiles: "**/tests.trx"
+              searchFolder: $(Agent.TempDirectory)/coverage
+              failTaskOnFailedTests: true
+          - task: PublishCodeCoverageResults@2
+            displayName: Publish coverage
+            condition: succeededOrFailed()
+            inputs:
+              summaryFileLocation: $(Build.ArtifactStagingDirectory)/coverage/Cobertura.xml
+          - script: dotnet run eng/scripts/dependency-inventory.cs -- --check
+            displayName: Check dependency inventory and licenses
+          - script: dotnet pack IATec.Shared.Net.Report.slnx -c $(buildConfiguration) --no-build -o $(Build.ArtifactStagingDirectory)/packages
+            displayName: Pack
+          - task: PublishPipelineArtifact@1
+            displayName: Publish packages
+            inputs:
+              targetPath: $(Build.ArtifactStagingDirectory)/packages
+              artifact: packages
+
+      # Runs the shared tests and the net481-specific tests against the net481 assemblies.
+      # QuestPDF native binaries require x64, so the test host runs as x64.
+      # Required for any change under src/Compat/** or to *.NetFramework.cs files.
+      - job: windows_net481
+        displayName: Test net481 (Windows x64)
+        pool:
+          vmImage: windows-latest
+        steps:
+          - task: UseDotNet@2
+            displayName: Install the SDK pinned in global.json
+            inputs:
+              packageType: sdk
+              useGlobalJson: true
+          - script: dotnet restore tests/IATec.Shared.Net.Report.Tests.NetFramework/IATec.Shared.Net.Report.Tests.NetFramework.csproj
+            displayName: Restore (locked)
+          - script: dotnet test tests/IATec.Shared.Net.Report.Tests.NetFramework/IATec.Shared.Net.Report.Tests.NetFramework.csproj -c $(buildConfiguration) --logger "trx;LogFileName=net481.trx"
+            displayName: Test (net481 x64)
+          - pwsh: ./eng/scripts/run-package-smoke.ps1 -Configuration $(buildConfiguration)
+            displayName: Package smoke test (net481 consumer of the .nupkg files)
+          - task: PublishTestResults@2
+            displayName: Publish net481 test results
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: VSTest
+              testResultsFiles: "**/net481.trx"
+              failTaskOnFailedTests: true
