@@ -33,6 +33,17 @@ public sealed class RowSpanTrackerTests
     }
 
     [Fact]
+    public void RangeArithmeticBeyondIntRangeShouldBeRejected()
+    {
+        var tracker = new RowSpanTracker(4);
+
+        // startColumn + columnSpan would overflow and wrongly report the range as free.
+        Assert.False(tracker.IsRangeFree(startColumn: 2, columnSpan: int.MaxValue));
+        Assert.False(tracker.IsRangeFree(startColumn: int.MaxValue, columnSpan: 1));
+        Assert.False(tracker.IsRangeFree(startColumn: int.MaxValue, columnSpan: int.MaxValue));
+    }
+
+    [Fact]
     public void HasActiveReservationsReflectsRowSpanCarryOver()
     {
         var tracker = new RowSpanTracker(3);

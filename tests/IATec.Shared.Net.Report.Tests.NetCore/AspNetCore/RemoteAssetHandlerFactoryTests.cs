@@ -2,8 +2,17 @@ namespace IATec.Shared.Net.Report.Tests.NetCore.AspNetCore;
 using System.Net;
 using System.Net.Sockets;
 using IATec.Shared.Net.Report.AspNetCore.DependencyInjection;
+using IATec.Shared.Net.Report.Core.Assets;
 public sealed class RemoteAssetHandlerFactoryTests
 {
+    [Fact]
+    public void HandlerDoesNotUseSystemOrEnvironmentProxy()
+    {
+        using var handler = RemoteAssetHandlerFactory.Create(new RemoteAssetPolicyOptions());
+
+        Assert.False(handler.UseProxy);
+    }
+
     [Fact]
     public async Task ConnectionToLoopbackIsRefusedByDefault()
     {

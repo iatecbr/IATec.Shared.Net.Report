@@ -12,6 +12,10 @@ internal static class RemoteAssetHandlerFactory
         {
             // Redirects are validated hop by hop by RemoteAssetProvider.
             AllowAutoRedirect = false,
+            // Never use a system/environment proxy: ConnectCallback below would then validate the
+            // proxy's address instead of the asset server's, and a public proxy could reach a
+            // private destination that the address check is meant to refuse.
+            UseProxy = false,
             PooledConnectionLifetime = TimeSpan.FromMinutes(2),
             ConnectCallback = (context, cancellationToken) =>
                 ConnectAsync(context.DnsEndPoint, allowPrivate, cancellationToken),

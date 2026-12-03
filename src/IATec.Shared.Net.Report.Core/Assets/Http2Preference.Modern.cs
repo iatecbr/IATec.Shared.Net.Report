@@ -7,6 +7,8 @@ internal static class Http2Preference
     public static void Apply(HttpRequestMessage request)
     {
         request.Version = HttpVersion.Version20;
-        request.VersionPolicy = HttpVersionPolicy.RequestVersionOrHigher;
+        // Prefer HTTP/2 but keep HTTP/1.1 as a fallback: RequestVersionOrHigher would make HTTP/2
+        // mandatory and every download would fail against an asset server that only speaks HTTP/1.1.
+        request.VersionPolicy = HttpVersionPolicy.RequestVersionOrLower;
     }
 }

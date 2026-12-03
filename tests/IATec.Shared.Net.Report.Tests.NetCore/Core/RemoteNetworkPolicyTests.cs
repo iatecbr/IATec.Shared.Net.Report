@@ -37,6 +37,7 @@ public sealed class RemoteNetworkPolicyTests
     [InlineData("::")]
     [InlineData("::1")]
     [InlineData("fe80::1")]
+    [InlineData("fec0::1")]
     [InlineData("fc00::1")]
     [InlineData("fd12:3456::1")]
     [InlineData("ff02::1")]

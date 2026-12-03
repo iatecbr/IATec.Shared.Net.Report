@@ -63,6 +63,44 @@ public sealed class TableLayoutValidatorTests
     }
 
     [Fact]
+    public void GroupSpansSummingBeyondIntRangeShouldReturnTypedError()
+    {
+        // Enumerable.Sum over int would throw OverflowException outside the pipeline's error
+        // handling; the validator must return its typed error instead.
+        var table = Table([Row(Cell("A"), Cell("B"))], columnCount: 2) with
+        {
+            ColumnGroups =
+            [
+                new TableColumnGroup(LocalizedText.FromString("Huge"), int.MaxValue, TableColumnAlignment.Center),
+                new TableColumnGroup(LocalizedText.FromString("One"), 1, TableColumnAlignment.Center),
+            ],
+        };
+
+        var error = TableLayoutValidator.Validate(table);
+
+        Assert.NotNull(error);
+        Assert.Equal("table.column_groups_invalid", error.Code);
+    }
+
+    [Fact]
+    public void RowSpanArithmeticBeyondIntRangeShouldReturnTypedError()
+    {
+        // rowIndex + RowSpan would overflow, pass the guard and reach rendering; the validator
+        // must return the typed overflow error instead.
+        var table = Table(
+            [
+                Row(Cell("A"), Cell("B")),
+                Row(Cell("Huge", rowSpan: int.MaxValue)),
+            ],
+            columnCount: 2);
+
+        var error = TableLayoutValidator.Validate(table);
+
+        Assert.NotNull(error);
+        Assert.Equal("table.row_span_overflow", error.Code);
+    }
+
+    [Fact]
     public void TableMustContainAtLeastOneColumn()
     {
         var table = new TableBlock([], [], new TableOptions());

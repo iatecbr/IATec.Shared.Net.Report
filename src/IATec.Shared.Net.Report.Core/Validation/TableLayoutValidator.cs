@@ -36,7 +36,9 @@ internal static class TableLayoutValidator
 
         if (table.ColumnGroups is { Count: > 0 })
         {
-            var groupSpan = table.ColumnGroups.Sum(group => group.ColumnSpan);
+            // Sum as long so pathological spans (e.g. int.MaxValue) cannot throw OverflowException
+            // outside the pipeline's error handling; the typed error below is returned instead.
+            var groupSpan = table.ColumnGroups.Sum(group => (long)group.ColumnSpan);
             if (table.ColumnGroups.Any(group => group.ColumnSpan < 1) || groupSpan != columnCount)
             {
                 return Error(
@@ -57,7 +59,9 @@ internal static class TableLayoutValidator
                         ReportErrorCodes.TableCellSpanInvalid,
                         "Table cell ColumnSpan and RowSpan must be greater than or equal to 1.");
                 }
-                if (rowIndex + cell.RowSpan > table.Rows.Count)
+                // Compare against the remaining rows instead of rowIndex + cell.RowSpan, which
+                // overflows for spans such as int.MaxValue and would let the cell reach rendering.
+                if (cell.RowSpan > table.Rows.Count - rowIndex)
                 {
                     return Error(
                         ReportErrorCodes.TableRowSpanOverflow,

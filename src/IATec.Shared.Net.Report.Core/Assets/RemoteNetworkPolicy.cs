@@ -11,7 +11,7 @@ public static class RemoteNetworkPolicy
 {
     /// <summary>Returns <c>true</c> when <paramref name="address"/> is a publicly routable unicast address.</summary>
     /// <param name="address">Resolved address.</param>
-    /// <returns><c>true</c> for public addresses; <c>false</c> for loopback, private, link-local, multicast, reserved or unspecified ranges.</returns>
+    /// <returns><c>true</c> for public addresses; <c>false</c> for loopback, private, link-local, site-local, multicast, reserved or unspecified ranges.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="address"/> is <c>null</c>.</exception>
     public static bool IsPublicAddress(IPAddress address)
     {
@@ -53,6 +53,7 @@ public static class RemoteNetworkPolicy
         return !(first == 0xff                                   // multicast ff00::/8
             || (first & 0xfe) == 0xfc                            // unique local fc00::/7
             || (first == 0xfe && (b[1] & 0xc0) == 0x80)          // link-local fe80::/10
+            || (first == 0xfe && (b[1] & 0xc0) == 0xc0)          // site-local fec0::/10
             || (first == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8)); // documentation 2001:db8::/32
     }
 }

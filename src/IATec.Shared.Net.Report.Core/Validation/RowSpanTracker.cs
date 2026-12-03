@@ -48,7 +48,10 @@ public sealed class RowSpanTracker(int columnCount)
     /// <summary>Returns whether every column in the requested range is free.</summary>
     public bool IsRangeFree(int startColumn, int columnSpan)
     {
-        if (startColumn < 1 || columnSpan < 1 || startColumn + columnSpan - 1 > _remaining.Length)
+        // Compare against the remaining columns instead of computing startColumn + columnSpan,
+        // which overflows for untrusted spans such as int.MaxValue and would wrongly report
+        // the range as free.
+        if (startColumn < 1 || columnSpan < 1 || columnSpan > _remaining.Length - startColumn + 1)
         {
             return false;
         }
