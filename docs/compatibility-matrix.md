@@ -48,6 +48,9 @@
   (see `src/Compat/README.md`).
 - QuestPDF native binaries exist for Windows x64/x86 only. net481 consumers must not run AnyCPU
   with "Prefer 32-bit".
+- On net481 remote assets cannot block private network addresses: the guarded transport
+  (`RemoteAssetHttpClientFactory`, `new RemoteAssetProvider(policy, logger)`) throws `PlatformNotSupportedException`
+  unless `RemoteAssetPolicyOptions.AllowPrivateNetworkAddresses` is `true`. Enable it only for trusted hosts.
 - On net481 the file asset provider rejects any reparse point (symlink or junction) because link
   targets cannot be resolved without P/Invoke. HTTP/2 is not requested for remote assets.
 - net481 builds are compiled on every build. The net481 tests (`IATec.Shared.Net.Report.Tests.NetFramework`) and

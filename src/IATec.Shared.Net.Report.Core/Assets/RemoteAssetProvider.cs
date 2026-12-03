@@ -28,11 +28,36 @@ public sealed class RemoteAssetProvider : IAssetProvider, IDisposable
     private readonly ImmutableDictionary<string, RemoteAssetBase> _bases;
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;
-    private bool _networkAddressPolicyEnforced;
+    private readonly bool _networkAddressPolicyEnforced;
     
     private bool _disposed;
 
+    /// <summary>
+    /// Initializes a remote asset provider with the built-in guarded transport
+    /// (<see cref="RemoteAssetHttpClientFactory"/>): automatic redirects and proxies are disabled and the
+    /// address actually connected to is checked against <see cref="RemoteNetworkPolicy"/>.
+    /// </summary>
+    /// <param name="policy">Asset policy governing remote allowlists, timeout and size caps.</param>
+    /// <param name="logger">Optional logger for diagnostics that are not exposed in returned errors.</param>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="policy"/> is <c>null</c>.</exception>
+    /// <exception cref="PlatformNotSupportedException">Thrown on .NET Framework when private addresses are disallowed, because that runtime cannot verify the connected address.</exception>
+    public RemoteAssetProvider(AssetPolicyOptions policy, ILogger<RemoteAssetProvider>? logger = null)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        _logger = (ILogger?)logger ?? NullLogger.Instance;
+        _policy = policy;
+        _bases = CreateBases(policy);
+        _httpClient = RemoteAssetTransport.Create(policy.Remote);
+        _disposeHttpClient = true;
+        _networkAddressPolicyEnforced = true;
+    }
+
     /// <summary>Initializes a new remote asset provider using an existing <see cref="HttpClient"/>.</summary>
+    /// <remarks>
+    /// The provider cannot verify which addresses a caller-supplied client connects to. When
+    /// <see cref="RemoteAssetPolicyOptions.AllowPrivateNetworkAddresses"/> is <c>false</c> every request fails with
+    /// <see cref="ReportErrorCodes.AssetRemoteNetworkProtectionUnavailable"/>; use the other constructor instead.
+    /// </remarks>
     /// <param name="policy">Asset policy governing remote allowlists, timeout and size caps.</param>
     /// <param name="httpClient">HTTP client configured with automatic redirects disabled.</param>
     /// <param name="disposeHttpClient">Whether disposing this provider also disposes <paramref name="httpClient"/>.</param>
@@ -51,13 +76,14 @@ public sealed class RemoteAssetProvider : IAssetProvider, IDisposable
         _policy = policy;
         _httpClient = httpClient;
         _disposeHttpClient = disposeHttpClient;
-        _networkAddressPolicyEnforced = policy.Remote.AllowPrivateNetworkAddresses;
-        _bases = policy.Remote.Bases
-            .Where(b => b.BaseUrl is { IsAbsoluteUri: true })
-            .ToImmutableDictionary(b => b.BaseUrl.OriginalString, b => b, StringComparer.Ordinal);
+        _networkAddressPolicyEnforced = false;
+        _bases = CreateBases(policy);
     }
 
-    internal void MarkNetworkAddressPolicyEnforced() => _networkAddressPolicyEnforced = true;
+    private static ImmutableDictionary<string, RemoteAssetBase> CreateBases(AssetPolicyOptions policy) =>
+        policy.Remote.Bases
+            .Where(b => b.BaseUrl is { IsAbsoluteUri: true })
+            .ToImmutableDictionary(b => b.BaseUrl.OriginalString, b => b, StringComparer.Ordinal);
 
     /// <inheritdoc />
     public async ValueTask<Result<AssetContent>> GetAsync(

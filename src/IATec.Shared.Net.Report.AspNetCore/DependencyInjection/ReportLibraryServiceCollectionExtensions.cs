@@ -85,7 +85,9 @@ public static class ReportLibraryServiceCollectionExtensions
         RemoteAssetProvider? remoteProvider = null;
         try
         {
-            remoteProvider = RemoteAssetHttpClientFactory.CreateProvider(policy);
+            // Guarded transport from Core: no automatic redirects, no proxy, and connections to non-public
+            // addresses are refused unless AllowPrivateNetworkAddresses is set.
+            remoteProvider = new RemoteAssetProvider(policy, services.GetService<ILogger<RemoteAssetProvider>>());
             if (!hasLocal)
             {
                 var result = remoteProvider;

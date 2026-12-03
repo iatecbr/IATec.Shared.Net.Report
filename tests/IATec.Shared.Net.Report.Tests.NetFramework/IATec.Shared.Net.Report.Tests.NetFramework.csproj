@@ -30,12 +30,12 @@
   </ItemGroup>
   <!--
     Shared tests: the same files run on net10.0 and net481 (AspNetCore, Samples, Architecture and Packaging
-    tests are net10.0-only). Tests that depend on net10.0 behavior (symbolic links) are excluded here and have
+    tests are net10.0-only). Tests that depend on net10.0 behavior (symbolic links, guarded remote transport) are excluded here and have
     a net481 counterpart in NetFramework/.
   -->
   <ItemGroup>
     <Compile Include="..\IATec.Shared.Net.Report.Tests.NetCore\Abstractions\**\*.cs" Link="Shared\Abstractions\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="..\IATec.Shared.Net.Report.Tests.NetCore\Core\**\*.cs" Exclude="..\IATec.Shared.Net.Report.Tests.NetCore\Core\AssetSymlinkTests.cs" Link="Shared\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IATec.Shared.Net.Report.Tests.NetCore\Core\**\*.cs" Exclude="..\IATec.Shared.Net.Report.Tests.NetCore\Core\AssetSymlinkTests.cs;..\IATec.Shared.Net.Report.Tests.NetCore\Core\RemoteAssetTransportTests.cs" Link="Shared\Core\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\IATec.Shared.Net.Report.Tests.NetCore\QuestPdf\**\*.cs" Link="Shared\QuestPdf\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <!--

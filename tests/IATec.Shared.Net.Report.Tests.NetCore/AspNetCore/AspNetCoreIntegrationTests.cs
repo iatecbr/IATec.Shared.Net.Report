@@ -277,6 +277,26 @@ public sealed class AspNetCoreIntegrationTests
         }
     }
 
+    [Fact]
+    public async Task DiRemoteProviderUsesTheGuardedTransportAndTheRegisteredLogger()
+    {
+        using var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        var logger = new Core.CapturingLogger<RemoteAssetProvider>();
+        using var sp = BuildProviderWithPolicy(
+            Core.RemoteAssetTransportTests.LoopbackPolicy(port),
+            services => services.AddSingleton<Microsoft.Extensions.Logging.ILogger<RemoteAssetProvider>>(logger));
+
+        var result = await sp.GetRequiredService<IAssetProvider>().GetAsync(AssetIdentifier.Create("logo.png"));
+
+        // Loopback is refused by the guarded transport (no connection reaches the listener) and the
+        // failure detail reaches the application's logger.
+        Assert.Equal(ReportErrorCodes.AssetRemoteDownloadFailed, result.Errors.OfType<ReportError>().Single().Code);
+        Assert.False(listener.Pending());
+        Assert.Equal(1201, Assert.Single(logger.Entries).EventId);
+    }
+
     [Theory]
     [InlineData(PipelineStage.Validation, "request.invalid", StatusCodes.Status400BadRequest)]
     [InlineData(PipelineStage.Definition, "definition.not_found", StatusCodes.Status404NotFound)]
@@ -330,9 +350,10 @@ public sealed class AspNetCoreIntegrationTests
         });
     }
 
-    private static ServiceProvider BuildProviderWithPolicy(AssetPolicyOptions policy)
+    private static ServiceProvider BuildProviderWithPolicy(AssetPolicyOptions policy, Action<IServiceCollection>? configure = null)
     {
         var services = new ServiceCollection();
+        configure?.Invoke(services);
         services.AddIATecReports(options =>
         {
             options.SupportedCultures = [EnUs];

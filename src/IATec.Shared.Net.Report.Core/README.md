@@ -119,7 +119,14 @@ limit and detects content by signature before the renderer receives it.
 `RemoteAssetProvider` is fail-closed and applies allowlisted schemes/hosts,
 user-info rejection, redirect limits (max 5), an independent timeout token and
 bounded body reads. Connections to loopback, private and other non-public addresses are refused unless
-`RemoteAssetPolicyOptions.AllowPrivateNetworkAddresses` is enabled. `CompositeAssetProvider` combines local and remote providers
+`RemoteAssetPolicyOptions.AllowPrivateNetworkAddresses` is enabled.
+
+Create it with `new RemoteAssetProvider(policy, logger)` to use the built-in guarded transport
+(`RemoteAssetHttpClientFactory`): no automatic redirects, no system proxy, and the address actually connected to is
+checked after DNS resolution. A provider built with your own `HttpClient` cannot verify that address, so while
+private addresses are disallowed every request fails with `asset.remote.network_protection_unavailable`. On net481
+the guarded transport throws `PlatformNotSupportedException` unless `AllowPrivateNetworkAddresses` is `true`
+(that runtime cannot check the connected address). `CompositeAssetProvider` combines local and remote providers
 automatically when both are enabled in `AddIATecReports` (failing closed on any
 security, format, size, redirect or timeout error).
 
