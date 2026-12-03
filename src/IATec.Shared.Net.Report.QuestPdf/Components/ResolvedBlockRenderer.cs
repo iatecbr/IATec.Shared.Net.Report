@@ -13,9 +13,23 @@ using IATec.Shared.Net.Report.QuestPdf.Themes;
 /// Translates resolved blocks (<see cref="ResolvedBlock"/>) into QuestPDF
 /// elements. All QuestPDF types remain internal to this assembly.
 /// The translation is idempotent under the same theme.
+/// SVG images created while composing are owned by this instance and released by <see cref="Dispose"/>,
+/// which must only be called after the PDF has been generated.
 /// </summary>
-internal sealed class ResolvedBlockRenderer(ReportTheme theme)
+internal sealed class ResolvedBlockRenderer(ReportTheme theme) : IDisposable
 {
+    private readonly List<SvgImage> _svgImages = [];
+
+    public void Dispose()
+    {
+        foreach (var svgImage in _svgImages)
+        {
+            svgImage.Dispose();
+        }
+
+        _svgImages.Clear();
+    }
+
     public void Render(IContainer container, ResolvedBlock block)
     {
         switch (block)
@@ -259,14 +273,17 @@ internal sealed class ResolvedBlockRenderer(ReportTheme theme)
         return cell.PaddingVertical(theme.TableBodyCellVerticalPadding).PaddingHorizontal(theme.TableCellHorizontalPadding);
     }
 
-    private static void RenderImage(IContainer container, ResolvedImageBlock block)
+    private void RenderImage(IContainer container, ResolvedImageBlock block)
     {
         var sizedContainer = ApplyImageSize(container, block.Size);
 
         if (block.Content.Format == AssetFormat.Svg)
         {
-            var svgContent = Encoding.UTF8.GetString(block.Content.Bytes.Span);
-            var svg = sizedContainer.Svg(svgContent);
+            // Svg(string) is not used on purpose: it calls Path.GetExtension on the markup to decide whether it is a
+            // file path, and on .NET Framework that throws ArgumentException for '<', '>' and '"'.
+            var svgImage = SvgImage.FromText(Encoding.UTF8.GetString(block.Content.Bytes.Span));
+            _svgImages.Add(svgImage);
+            var svg = sizedContainer.Svg(svgImage);
 
             _ = block.Fit switch
             {

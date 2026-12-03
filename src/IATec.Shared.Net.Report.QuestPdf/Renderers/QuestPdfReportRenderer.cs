@@ -87,7 +87,7 @@ public sealed class QuestPdfReportRenderer(
                 new Dictionary<string, string> { ["theme"] = document.Options.Theme.Value }));
         }
 
-        var pdfDocument = new SharedLayoutDocument(document, theme);
+        using var pdfDocument = new SharedLayoutDocument(document, theme);
         // QuestPDF requires a seekable stream to write the PDF. When the destination is already
         // seekable and empty (e.g. the pipeline's MemoryStream) the PDF is written straight into it.
         // Otherwise (e.g. HttpResponse.Body) it is rendered into a seekable buffer and copied

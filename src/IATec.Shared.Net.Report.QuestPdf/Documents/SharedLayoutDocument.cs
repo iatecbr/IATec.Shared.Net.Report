@@ -13,9 +13,12 @@ using QuestDocumentMetadata = global::QuestPDF.Infrastructure.DocumentMetadata;
 /// (resolved blocks) and an institutional footer with "page / total"
 /// numbering repeated on every page.
 /// </summary>
-internal sealed class SharedLayoutDocument(ResolvedReportDocument document, ReportTheme theme) : IDocument
+internal sealed class SharedLayoutDocument(ResolvedReportDocument document, ReportTheme theme) : IDocument, IDisposable
 {
     private readonly ResolvedBlockRenderer _blockRenderer = new(theme);
+
+    /// <summary>Releases the native images created while composing. Call it after the PDF has been generated.</summary>
+    public void Dispose() => _blockRenderer.Dispose();
 
     public QuestDocumentMetadata GetMetadata()
     {
