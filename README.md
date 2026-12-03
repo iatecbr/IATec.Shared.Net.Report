@@ -53,8 +53,10 @@ dotnet test -c Release
 Warnings are errors, and XML documentation is required in Release builds. Unused usings are build errors (`IDE0005`).
 CI (`azure-pipelines.yml`) restores in locked mode, publishes coverage (`dotnet tool restore` installs ReportGenerator),
 checks `eng/dependency-inventory.json` and licenses (`dotnet run eng/scripts/dependency-inventory.cs -- --check`)
-and defines a Windows job that runs the net481 tests and the package smoke test. On macOS and Linux the net481 test
-project is compiled but not executed.
+compiles the net481 targets, and pushes the packages to the `IATec.Community` feed. It starts automatically on `main` and can be run manually
+from any branch. The agent pool
+(`IATec-Builds-Agents`) is Linux, so the net481 tests and the net481 package smoke test are not executed in CI: run them
+on Windows before a release (see the header of `azure-pipelines.yml`).
 Package versions are managed centrally in `Directory.Packages.props` and locked
 with `packages.lock.json`.
 

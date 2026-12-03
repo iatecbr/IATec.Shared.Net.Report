@@ -83,7 +83,7 @@ conflict across packages.
   `InternalsVisibleTo`. Its `TestShims.cs` provides the few BCL
   members the tests need, in the namespace `IATec.Shared.Net.Report.Tests` (parent of both test projects), so they
   do not clash with the internal shims of Core and QuestPdf. On macOS and Linux the project is compiled but not executed (`IsTestProject` is false); the
-  Windows job of `azure-pipelines.yml` runs it.
+  tests must be run on Windows; the CI pool is Linux and does not execute them.
 - `tests/IATec.Shared.Net.Report.PackageSmoke` is a net481 console app that consumes the packed `.nupkg` files.
   Run `pwsh eng/scripts/run-package-smoke.ps1` on Windows. On any OS the project can be restored and built
   against the local feed, which validates the dependency graph and the generated binding redirects.
@@ -102,6 +102,6 @@ conflict across packages.
 5. Delete `NetFrameworkCompatibilityTests`, the net481 asserts in
    `NuGetPackagingTests`, and the `MultiTargetedPackages` set in `PublicApiPurityTests`.
 6. Delete `tests/IATec.Shared.Net.Report.Tests.NetFramework`, `tests/IATec.Shared.Net.Report.PackageSmoke`,
-   `eng/scripts/run-package-smoke.ps1` and the `windows_net481` job of `azure-pipelines.yml`, and remove the
+   `eng/scripts/run-package-smoke.ps1` and, if you add it to a Windows pipeline, the net481 test and smoke test steps, and remove the
    `...Tests.NetFramework` line from the `InternalsVisibleTo` of Core, QuestPdf and AspNetCore.
 7. Update `docs/compatibility-matrix.md` and the package READMEs.

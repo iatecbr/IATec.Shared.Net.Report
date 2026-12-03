@@ -14,6 +14,8 @@
     <DeterministicTimestamp>true</DeterministicTimestamp>
     <!-- CI builds use deterministic paths, SourceLink-friendly output and locked restore (packages.lock.json). -->
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true' OR '$(TF_BUILD)' == 'True' OR '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- On CI the restore must match packages.lock.json exactly; locally it may update the lock files. -->
+    <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true'">true</RestoreLockedMode>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>

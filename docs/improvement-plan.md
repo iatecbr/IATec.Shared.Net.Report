@@ -159,11 +159,11 @@ src/Compat/
 - [ ] Executar o console num Windows (cópia dos nativos `runtimes/win-x64/native` e geração do PDF) e repetir com `packages.config`, que exige binding redirects manuais de `System.Memory` e `System.Collections.Immutable`.
 
 **8.4 CI**
-- [x] Job `windows_net481` no `azure-pipelines.yml`: restore, `dotnet test` do projeto net481 e o smoke test do pacote, com publicação dos resultados.
+- [x] `azure-pipelines.yml` num único job no pool Linux `IATec-Builds-Agents`: restore travado, build (net10.0 e net481), testes net10.0 com cobertura, inventário, pack e push. Validado num contêiner Linux. Os testes e o smoke test de net481 não rodam nesse pool.
 - [ ] Marcar o job como obrigatório na política de branch (Azure DevOps) para PRs que toquem `src/Compat/**` ou `*.NetFramework.cs`.
 
 **8.5 Critério de saída**
-- [ ] Job Windows verde (testes compartilhados + testes de 8.2 + smoke) em net481 x64.
+- [ ] Executar em Windows (o pool de CI é Linux): testes compartilhados + testes de 8.2 + smoke em net481 x64.
 - [ ] Trocar "compila, não executa" por "testado em net481 x64" em `src/Compat/README.md` e `docs/compatibility-matrix.md`.
 - [ ] Registrar em `src/Compat/README.md` qualquer exceção por plataforma que apareça.
 
@@ -182,7 +182,9 @@ src/Compat/
   - `TestShims` foi para o namespace pai comum `IATec.Shared.Net.Report.Tests`.
   - `CA1716` desligado no `.editorconfig`: `Shared` é palavra reservada do Visual Basic.
   - Textos, READMEs, docs, mensagens e metadados dos exemplos agora usam `IATec.Shared.Net.Report`; `.kiro/` teve só os nomes de projeto atualizados (o design ainda descreve o pacote `Framework`, substituído por `src/Compat`).
+- [x] Versão `1.0.0-rc.1` em `eng/versions.json` (os 4 pacotes) para validar o pipeline de release antes da `1.0.0`; changelogs e matriz de compatibilidade acompanham. Para a versão final, trocar para `1.0.0` e renomear a entrada `[1.0.0-rc.1]` nos changelogs.
 - [ ] Conversão Word (`.docx`) para PDF: **a decidir** (motor LibreOffice, Aspose/Syncfusion ou OpenXML; depende de plataforma, licença e complexidade dos documentos).
+- [x] Pipeline no modelo da biblioteca de referência (`trigger: main`, `pr: none`, pool `IATec-Builds-Agents`, `NuGetCommand@2` para `IATec.Community`), sem `setup-nuget.sh` nem grupo `nuget-credentials`; restore travado em CI (`RestoreLockedMode`).
 - [x] Remote `origin` (`https://github.com/iatecbr/IATec.Shared.Net.Report`) e branch `WI/673844` a partir da `main` remota; PR ainda não criado.
 ## Ordem recomendada e risco
 

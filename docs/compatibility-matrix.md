@@ -21,25 +21,25 @@
 
 | Package Version | Minimum .NET Version | Target Framework |
 |-----------------|---------------------|------------------|
-| 1.0.0           | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 |
+| 1.0.0-rc.1      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 |
 
 ## IATec.Shared.Net.Report.Core
 
 | Package Version | Minimum .NET Version | Target Framework | Abstractions Range |
 |-----------------|---------------------|------------------|--------------------|
-| 1.0.0           | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 | [1.0.0, 2.0.0)     |
+| 1.0.0-rc.1      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 | [1.0.0-rc.1, 2.0.0)     |
 
 ## IATec.Shared.Net.Report.QuestPdf
 
 | Package Version | Minimum .NET Version | Target Framework | Abstractions Range | Core Range | QuestPDF Range |
 |-----------------|---------------------|------------------|--------------------|------------|----------------|
-| 1.0.0           | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 | [1.0.0, 2.0.0)     | [1.0.0, 2.0.0) | [2025.1.1, 2026.0.0) |
+| 1.0.0-rc.1      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 | [1.0.0-rc.1, 2.0.0)     | [1.0.0-rc.1, 2.0.0) | [2025.1.1, 2026.0.0) |
 
 ## IATec.Shared.Net.Report.AspNetCore
 
 | Package Version | Minimum .NET Version | Target Framework | Abstractions Range | Core Range | ASP.NET Core Range |
 |-----------------|---------------------|------------------|--------------------|------------|--------------------|
-| 1.0.0           | .NET 10             | net10.0          | [1.0.0, 2.0.0)     | [1.0.0, 2.0.0) | [10.0.0, 11.0.0)   |
+| 1.0.0-rc.1      | .NET 10             | net10.0          | [1.0.0-rc.1, 2.0.0)     | [1.0.0-rc.1, 2.0.0) | [10.0.0, 11.0.0)   |
 
 ## .NET Framework 4.8.1 (net481)
 
@@ -51,8 +51,9 @@
 - On net481 the file asset provider rejects any reparse point (symlink or junction) because link
   targets cannot be resolved without P/Invoke. HTTP/2 is not requested for remote assets.
 - net481 builds are compiled on every build. The net481 tests (`IATec.Shared.Net.Report.Tests.NetFramework`) and
-  the package smoke test run only on Windows: the `windows_net481` job of `azure-pipelines.yml`. On macOS and
-  Linux the net481 test project is compiled but not executed.
+  the package smoke test run only on Windows. The CI pool (`IATec-Builds-Agents`) is Linux, so the pipeline compiles
+  the net481 targets and packs them but does not execute the net481 tests; run them on a Windows machine before a
+  release. On macOS and Linux the net481 test project is compiled but not executed.
 
 ## Support Policy
 

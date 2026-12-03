@@ -2,7 +2,8 @@
 All notable changes to `IATec.Shared.Net.Report.Core` are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and independent [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
-## [1.0.0] - 2026-12-02
+## [1.0.0-rc.1] - 2026-12-02
+Release candidate of 1.0.0, published to validate the release pipeline.
 ### Added
 - Targets `net10.0` and `net481`. On net481 the local file provider rejects reparse points (link targets cannot be verified) and HTTP/2 is not requested.
 - `ReportGenerationPipeline` executing the five-stage linear flow (Validation → Definition → Localization → Assets → Rendering) with strict short-circuiting, cooperative cancellation and caller-owned stream preservation. It accepts an optional `TimeProvider` and `ILogger`; failures returned as sanitized errors are logged with the underlying exception. Table and image-layout validation runs right after the definition, before localization and assets.
