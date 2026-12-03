@@ -77,32 +77,15 @@ public static class ReportLibraryServiceCollectionExtensions
     private static IAssetProvider CreateAssetProvider(AssetPolicyOptions policy, IServiceProvider services)
     {
         var hasLocal = policy.LocalRoots.Count > 0;
-        var hasRemote = policy.Remote.Enabled;
-
-        if (!hasRemote)
+        if (!policy.Remote.Enabled)
         {
             return new FileSystemAssetProvider(policy, services.GetService<ILogger<FileSystemAssetProvider>>());
         }
 
-        // Automatic redirects are disabled and connections to non-public addresses are refused
-        // (unless explicitly allowed), see RemoteAssetHandlerFactory.
-        SocketsHttpHandler? handler = null;
-        HttpClient? httpClient = null;
         RemoteAssetProvider? remoteProvider = null;
-
         try
         {
-            handler = RemoteAssetHandlerFactory.Create(policy.Remote);
-            httpClient = new HttpClient(handler, disposeHandler: true);
-            handler = null; // Ownership transferred to httpClient.
-
-            remoteProvider = new RemoteAssetProvider(
-                policy,
-                httpClient,
-                disposeHttpClient: true,
-                services.GetService<ILogger<RemoteAssetProvider>>());
-            httpClient = null; // Ownership transferred to remoteProvider.
-
+            remoteProvider = RemoteAssetHttpClientFactory.CreateProvider(policy);
             if (!hasLocal)
             {
                 var result = remoteProvider;
@@ -113,14 +96,12 @@ public static class ReportLibraryServiceCollectionExtensions
             var composite = new CompositeAssetProvider(
                 [new FileSystemAssetProvider(policy, services.GetService<ILogger<FileSystemAssetProvider>>()), remoteProvider],
                 disposeProviders: true);
-            remoteProvider = null; // Ownership transferred to composite.
+            remoteProvider = null;
             return composite;
         }
         finally
         {
             remoteProvider?.Dispose();
-            httpClient?.Dispose();
-            handler?.Dispose();
         }
     }
 }

@@ -54,15 +54,17 @@ public sealed class CompositeAssetProvider : IAssetProvider, IDisposable
                 return result;
             }
 
-            var errorCode = result.Errors.OfType<ReportError>().FirstOrDefault()?.Code;
-            if (string.Equals(errorCode, ReportErrorCodes.AssetNotFound, StringComparison.Ordinal)
-                || string.Equals(errorCode, ReportErrorCodes.AssetRemoteNotFound, StringComparison.Ordinal))
+            // A provider may return more than one error. Falling through is safe only when every
+            // typed error is a clean not-found result; otherwise a later provider could hide a
+            // security, policy, size, format or timeout failure.
+            if (result.Errors.All(error => error is ReportError reportError
+                    && (string.Equals(reportError.Code, ReportErrorCodes.AssetNotFound, StringComparison.Ordinal)
+                        || string.Equals(reportError.Code, ReportErrorCodes.AssetRemoteNotFound, StringComparison.Ordinal))))
             {
                 lastNotFound = result;
                 continue;
             }
 
-            // Security/policy/size/format/timeout errors fail closed immediately.
             return result;
         }
 

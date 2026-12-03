@@ -28,6 +28,7 @@ public sealed class RemoteAssetProvider : IAssetProvider, IDisposable
     private readonly ImmutableDictionary<string, RemoteAssetBase> _bases;
     private readonly HttpClient _httpClient;
     private readonly bool _disposeHttpClient;
+    private bool _networkAddressPolicyEnforced;
     
     private bool _disposed;
 
@@ -50,10 +51,13 @@ public sealed class RemoteAssetProvider : IAssetProvider, IDisposable
         _policy = policy;
         _httpClient = httpClient;
         _disposeHttpClient = disposeHttpClient;
+        _networkAddressPolicyEnforced = policy.Remote.AllowPrivateNetworkAddresses;
         _bases = policy.Remote.Bases
             .Where(b => b.BaseUrl is { IsAbsoluteUri: true })
             .ToImmutableDictionary(b => b.BaseUrl.OriginalString, b => b, StringComparer.Ordinal);
     }
+
+    internal void MarkNetworkAddressPolicyEnforced() => _networkAddressPolicyEnforced = true;
 
     /// <inheritdoc />
     public async ValueTask<Result<AssetContent>> GetAsync(
@@ -72,6 +76,13 @@ public sealed class RemoteAssetProvider : IAssetProvider, IDisposable
         if (!_policy.Remote.Enabled)
         {
             return Fail(ReportErrorCodes.AssetRemoteDisabled, "Remote assets are disabled.");
+        }
+
+        if (!_policy.Remote.AllowPrivateNetworkAddresses && !_networkAddressPolicyEnforced)
+        {
+            return Fail(
+                ReportErrorCodes.AssetRemoteNetworkProtectionUnavailable,
+                "Remote asset transport cannot verify the connected network address.");
         }
 
         if (_bases.Count == 0)

@@ -59,6 +59,8 @@ public static class ReportErrorCodes
     public const string AssetRemoteHttpError = "asset.remote.http_error";
     /// <summary>Error code <c>asset.remote.no_bases</c>.</summary>
     public const string AssetRemoteNoBases = "asset.remote.no_bases";
+    /// <summary>Error code <c>asset.remote.network_protection_unavailable</c>.</summary>
+    public const string AssetRemoteNetworkProtectionUnavailable = "asset.remote.network_protection_unavailable";
     /// <summary>Error code <c>asset.remote.not_found</c>.</summary>
     public const string AssetRemoteNotFound = "asset.remote.not_found";
     /// <summary>Error code <c>asset.timeout</c>.</summary>

@@ -195,6 +195,25 @@ public sealed class AssetSecurityAndProvidersTests
     }
 
     [Fact]
+    public async Task RemoteAssetProviderWithUnguardedClientFailsBeforeNetworkIo()
+    {
+        var calls = 0;
+        using var handler = new StubHttpHandler((_, _) =>
+        {
+            calls++;
+            return Task.FromResult(CreateBytesResponse(MinimalPngHeader));
+        });
+        using var client = new HttpClient(handler, disposeHandler: false);
+        using var provider = new RemoteAssetProvider(CreateRemotePolicy(allowPrivateNetworkAddresses: false), client, disposeHttpClient: false);
+
+        var result = await provider.GetAsync(AssetIdentifier.Create("logo.png"));
+
+        Assert.True(result.IsFailed);
+        Assert.Equal(ReportErrorCodes.AssetRemoteNetworkProtectionUnavailable, result.Errors.OfType<ReportError>().Single().Code);
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
     public async Task RemoteAssetProviderShouldAllowUpToFiveRedirectsAndBlockSixth()
     {
         var policy = CreateRemotePolicy();
@@ -338,7 +357,7 @@ public sealed class AssetSecurityAndProvidersTests
         return response;
     }
 
-    private static AssetPolicyOptions CreateRemotePolicy(TimeSpan? timeout = null, long maxBytes = 1024) => new()
+    private static AssetPolicyOptions CreateRemotePolicy(TimeSpan? timeout = null, long maxBytes = 1024, bool allowPrivateNetworkAddresses = true) => new()
     {
         AllowedFormats = new[] { AssetFormat.Png }.ToImmutableHashSet(),
         MaxAssetBytes = maxBytes,
@@ -349,6 +368,7 @@ public sealed class AssetSecurityAndProvidersTests
             AllowedHosts = CdnHosts,
             Timeout = timeout ?? TimeSpan.FromSeconds(5),
             MaxDownloadBytes = maxBytes,
+            AllowPrivateNetworkAddresses = allowPrivateNetworkAddresses,
             Bases = [new RemoteAssetBase(new Uri("https://cdn.example.com/assets"))],
         },
     };

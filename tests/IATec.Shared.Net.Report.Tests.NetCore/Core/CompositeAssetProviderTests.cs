@@ -36,6 +36,24 @@ public sealed class CompositeAssetProviderTests
         Assert.Equal(0, second.Calls);
     }
     [Fact]
+    public async Task MultipleErrorsIncludingSecurityFailureDoNotFallThrough()
+    {
+        var mixedFailure = Result.Fail<AssetContent>(
+        [
+            new ReportError(PipelineStage.Assets, ReportErrorCodes.AssetNotFound, "not found"),
+            new ReportError(PipelineStage.Assets, ReportErrorCodes.AssetOutsideRoot, "outside root"),
+        ]);
+        using var first = new StubProvider(mixedFailure);
+        using var second = new StubProvider(Ok());
+        using var composite = new CompositeAssetProvider([first, second]);
+
+        var result = await composite.GetAsync(Id);
+
+        Assert.True(result.IsFailed);
+        Assert.Equal(0, second.Calls);
+    }
+
+    [Fact]
     public async Task ReturnsTheLastNotFoundWhenNoProviderHasTheAsset()
     {
         using var notFound = new StubProvider(Fail(ReportErrorCodes.AssetNotFound));
