@@ -182,7 +182,7 @@ src/Compat/
   - `TestShims` foi para o namespace pai comum `IATec.Shared.Net.Report.Tests`.
   - `CA1716` desligado no `.editorconfig`: `Shared` é palavra reservada do Visual Basic.
   - Textos, READMEs, docs, mensagens e metadados dos exemplos agora usam `IATec.Shared.Net.Report`; `.kiro/` teve só os nomes de projeto atualizados (o design ainda descreve o pacote `Framework`, substituído por `src/Compat`).
-- [x] Versão `1.0.0-rc.1` em `eng/versions.json` (os 4 pacotes) para validar o pipeline de release antes da `1.0.0`; changelogs e matriz de compatibilidade acompanham. Para a versão final, trocar para `1.0.0` e renomear a entrada `[1.0.0-rc.1]` nos changelogs.
+- [x] Versão `1.0.0-rc.1` em `eng/versions.json` (os 4 pacotes) para validar o pipeline de release antes da `1.0.0`; changelogs e matriz de compatibilidade acompanham. A versão final `1.0.0` foi aplicada em 2026-12-03 (versions.json, changelogs e matriz de compatibilidade).
 - [ ] Conversão Word (`.docx`) para PDF: **a decidir** (motor LibreOffice, Aspose/Syncfusion ou OpenXML; depende de plataforma, licença e complexidade dos documentos).
 - [x] Pipeline no modelo da biblioteca de referência (`trigger: main`, `pr: none`, pool `IATec-Builds-Agents`, `NuGetCommand@2` para `IATec.Community`), sem `setup-nuget.sh` nem grupo `nuget-credentials`; restore travado em CI (`RestoreLockedMode`).
 - [x] Remote `origin` (`https://github.com/iatecbr/IATec.Shared.Net.Report`) e branch `WI/673844` a partir da `main` remota; PR ainda não criado.

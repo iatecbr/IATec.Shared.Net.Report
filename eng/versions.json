@@ -1,6 +1,6 @@
 {
-  "IATec.Shared.Net.Report.Abstractions": { "version": "1.0.0-rc.1", "baseline": null },
-  "IATec.Shared.Net.Report.Core": { "version": "1.0.0-rc.1", "baseline": null },
-  "IATec.Shared.Net.Report.QuestPdf": { "version": "1.0.0-rc.1", "baseline": null },
-  "IATec.Shared.Net.Report.AspNetCore": { "version": "1.0.0-rc.1", "baseline": null }
+  "IATec.Shared.Net.Report.Abstractions": { "version": "1.0.0", "baseline": null },
+  "IATec.Shared.Net.Report.Core": { "version": "1.0.0", "baseline": null },
+  "IATec.Shared.Net.Report.QuestPdf": { "version": "1.0.0", "baseline": null },
+  "IATec.Shared.Net.Report.AspNetCore": { "version": "1.0.0", "baseline": null }
 }

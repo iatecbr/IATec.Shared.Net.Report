@@ -21,25 +21,25 @@
 
 | Package Version | Minimum .NET Version | Target Framework |
 |-----------------|---------------------|------------------|
-| 1.0.0-rc.1      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 |
+| 1.0.0      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 |
 
 ## IATec.Shared.Net.Report.Core
 
 | Package Version | Minimum .NET Version | Target Framework | Abstractions Range |
 |-----------------|---------------------|------------------|--------------------|
-| 1.0.0-rc.1      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 | [1.0.0-rc.1, 2.0.0)     |
+| 1.0.0      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 | [1.0.0, 2.0.0)     |
 
 ## IATec.Shared.Net.Report.QuestPdf
 
 | Package Version | Minimum .NET Version | Target Framework | Abstractions Range | Core Range | QuestPDF Range |
 |-----------------|---------------------|------------------|--------------------|------------|----------------|
-| 1.0.0-rc.1      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 | [1.0.0-rc.1, 2.0.0)     | [1.0.0-rc.1, 2.0.0) | [2025.1.1, 2026.0.0) |
+| 1.0.0      | .NET 10 / .NET Framework 4.8.1 | net10.0, net481 | [1.0.0, 2.0.0)     | [1.0.0, 2.0.0) | [2025.1.1, 2026.0.0) |
 
 ## IATec.Shared.Net.Report.AspNetCore
 
 | Package Version | Minimum .NET Version | Target Framework | Abstractions Range | Core Range | ASP.NET Core Range |
 |-----------------|---------------------|------------------|--------------------|------------|--------------------|
-| 1.0.0-rc.1      | .NET 10             | net10.0          | [1.0.0-rc.1, 2.0.0)     | [1.0.0-rc.1, 2.0.0) | [10.0.0, 11.0.0)   |
+| 1.0.0      | .NET 10             | net10.0          | [1.0.0, 2.0.0)     | [1.0.0, 2.0.0) | [10.0.0, 11.0.0)   |
 
 ## .NET Framework 4.8.1 (net481)
 
