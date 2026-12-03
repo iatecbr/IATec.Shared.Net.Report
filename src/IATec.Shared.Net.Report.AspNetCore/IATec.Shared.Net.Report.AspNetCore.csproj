@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <PackageId>IATec.Shared.Net.Report.AspNetCore</PackageId>
+    <Title>IATec.Shared.Net.Report ASP.NET Core Integration</Title>
+    <Description>ASP.NET Core integration: dependency injection and HTTP results for reports.</Description>
+    <PackageTags>report;aspnetcore;dependency-injection;http-results</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IATec.Shared.Net.Report.Abstractions\IATec.Shared.Net.Report.Abstractions.csproj" />
+    <ProjectReference Include="..\IATec.Shared.Net.Report.Core\IATec.Shared.Net.Report.Core.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="CHANGELOG.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

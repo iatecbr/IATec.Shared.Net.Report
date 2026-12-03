@@ -1,0 +1,19 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net481</TargetFrameworks>
+    <PackageId>IATec.Shared.Net.Report.Abstractions</PackageId>
+    <Title>IATec.Shared.Net.Report Abstractions</Title>
+    <Description>Renderer-neutral public contracts for report generation.</Description>
+    <PackageTags>report;abstractions;contracts</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="FluentResults" />
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="CHANGELOG.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <Import Project="..\Compat\Compat.props" />
+</Project>

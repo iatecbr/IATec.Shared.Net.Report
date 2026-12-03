@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="120" viewBox="0 0 240 120">
+  <rect width="240" height="120" rx="16" fill="#0B5FFF"/>
+  <circle cx="52" cy="60" r="30" fill="#FFFFFF" opacity="0.95"/>
+  <path d="M42 60 L51 69 L68 48" fill="none" stroke="#0B5FFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="69" font-family="Lato, sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">IATec</text>
+</svg>

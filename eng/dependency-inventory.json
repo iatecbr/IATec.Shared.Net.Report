@@ -1,0 +1,107 @@
+{
+  "direct": {
+    "FluentResults@4.0.0": {
+      "license": "MIT",
+      "frameworks": [
+        "net481",
+        "net10.0"
+      ]
+    },
+    "Microsoft.Bcl.TimeProvider@9.0.0": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "Microsoft.Extensions.Logging.Abstractions@10.0.13": {
+      "license": "MIT",
+      "frameworks": [
+        "net481",
+        "net10.0"
+      ]
+    },
+    "Microsoft.NETFramework.ReferenceAssemblies@1.0.3": {
+      "license": "UNKNOWN",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "QuestPDF@2025.1.1": {
+      "license": "UNKNOWN",
+      "frameworks": [
+        "net481",
+        "net10.0"
+      ]
+    },
+    "System.Collections.Immutable@9.0.0": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "System.Memory@4.6.3": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "System.Threading.Tasks.Extensions@4.6.3": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    }
+  },
+  "transitive": {
+    "Microsoft.Bcl.AsyncInterfaces@10.0.13": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "Microsoft.Extensions.DependencyInjection.Abstractions@10.0.13": {
+      "license": "MIT",
+      "frameworks": [
+        "net481",
+        "net10.0"
+      ]
+    },
+    "Microsoft.NETFramework.ReferenceAssemblies.net481@1.0.3": {
+      "license": "UNKNOWN",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "System.Buffers@4.6.1": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "System.Diagnostics.DiagnosticSource@10.0.13": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "System.Numerics.Vectors@4.6.1": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "System.Runtime.CompilerServices.Unsafe@6.1.2": {
+      "license": "MIT",
+      "frameworks": [
+        "net481"
+      ]
+    },
+    "System.ValueTuple@4.5.0": {
+      "license": "UNKNOWN",
+      "frameworks": [
+        "net481"
+      ]
+    }
+  },
+  "generated": "2026-12-02"
+}

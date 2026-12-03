@@ -1,0 +1,89 @@
+# CI/CD for IATec.Shared.Net.Report.
+#
+# Runs on the self-hosted Linux agents (IATec-Builds-Agents). TF_BUILD is set by Azure Pipelines, which turns on
+# ContinuousIntegrationBuild (deterministic build) and locked restore, so packages.lock.json must be up to date.
+#
+# net481 limitation: Abstractions, Core and QuestPdf are also compiled for net481 (and packed with that target),
+# but the net481 tests and the net481 package smoke test need Windows and are NOT executed by this pipeline.
+# Run them on a Windows machine before a release:
+#   dotnet test tests/IATec.Shared.Net.Report.Tests.NetFramework
+#   pwsh eng/scripts/run-package-smoke.ps1
+#
+# Package versions come from eng/versions.json (one entry per package). allowPackageConflicts makes the
+# feed skip versions that already exist, so a package whose version was not bumped is not re-published.
+trigger:
+  branches:
+    include:
+      - main
+
+pr: none
+
+pool:
+  name: IATec-Builds-Agents
+
+variables:
+  - name: buildConfiguration
+    value: 'Release'
+  - name: DOTNET_NOLOGO
+    value: 'true'
+  - name: DOTNET_CLI_TELEMETRY_OPTOUT
+    value: 'true'
+
+steps:
+  - task: UseDotNet@2
+    displayName: 'Install the SDK pinned in global.json'
+    inputs:
+      packageType: sdk
+      useGlobalJson: true
+
+  - script: dotnet tool restore
+    displayName: 'Restore local tools'
+
+  - script: dotnet restore IATec.Shared.Net.Report.slnx
+    displayName: 'Dotnet restore (locked)'
+
+  - script: dotnet build IATec.Shared.Net.Report.slnx --configuration $(buildConfiguration) --no-restore
+    displayName: 'Dotnet build (warnings are errors; net10.0 and net481)'
+
+  - script: >
+      dotnet test IATec.Shared.Net.Report.slnx --configuration $(buildConfiguration) --no-build
+      --collect:"XPlat Code Coverage" --results-directory $(Agent.TempDirectory)/coverage
+      --logger "trx;LogFileName=tests.trx"
+    displayName: 'Dotnet test (net10.0) with coverage'
+
+  - task: PublishTestResults@2
+    displayName: 'Publish test results'
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: '**/tests.trx'
+      searchFolder: $(Agent.TempDirectory)/coverage
+      failTaskOnFailedTests: true
+
+  - script: >
+      dotnet reportgenerator
+      -reports:"$(Agent.TempDirectory)/coverage/**/coverage.cobertura.xml"
+      -targetdir:"$(Build.ArtifactStagingDirectory)/coverage"
+      -reporttypes:"Cobertura;HtmlInline_AzurePipelines;TextSummary"
+    displayName: 'Merge coverage'
+
+  - task: PublishCodeCoverageResults@2
+    displayName: 'Publish coverage'
+    condition: succeededOrFailed()
+    inputs:
+      summaryFileLocation: $(Build.ArtifactStagingDirectory)/coverage/Cobertura.xml
+
+  - script: dotnet run eng/scripts/dependency-inventory.cs -- --check
+    displayName: 'Check dependency inventory and licenses'
+
+  - script: dotnet pack IATec.Shared.Net.Report.slnx --configuration $(buildConfiguration) --no-build --output $(Build.ArtifactStagingDirectory)/packages
+    displayName: 'Pack NuGet packages'
+
+  - task: DotNetCoreCLI@2
+    displayName: 'NuGet push'
+    inputs:
+      command: push
+      packagesToPush: '$(Build.ArtifactStagingDirectory)/packages/*.nupkg'
+      nuGetFeedType: internal
+      publishVstsFeed: 'IATec.Community'
+      allowPackageConflicts: true

@@ -1,0 +1,31 @@
+<Project>
+  <!--
+    .NET Framework (net481) compatibility. Imported by Abstractions, Core and QuestPdf.
+    Everything specific to net481 lives in src/Compat (polyfills, shims) or in
+    sibling "*.NetFramework.cs" files. See src/Compat/README.md.
+    To drop net481 support: follow the removal checklist in that README.
+  -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net481'">
+    <!-- Extension members (C# 14) are used by the shims so call sites stay identical on every target. -->
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net481'">
+    <Compile Include="$(MSBuildThisFileDirectory)Polyfills\**\*.cs" Link="Compat\Polyfills\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shims\**\*.cs" Link="Compat\Shims\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Reference Include="System.Net.Http" />
+    <PackageReference Include="System.Collections.Immutable" />
+    <PackageReference Include="System.Memory" />
+    <PackageReference Include="System.Threading.Tasks.Extensions" />
+    <!-- Opt-in: set CompatTimeProvider=true in projects that use TimeProvider. -->
+    <PackageReference Include="Microsoft.Bcl.TimeProvider" Condition="'$(CompatTimeProvider)' == 'true'" />
+  </ItemGroup>
+  <!--
+    Platform-specific partial files:
+      *.NetFramework.cs  compiled only for net481
+      *.Modern.cs        compiled only for net10.0
+  -->
+  <ItemGroup>
+    <Compile Remove="**\*.NetFramework.cs" Condition="'$(TargetFramework)' != 'net481'" />
+    <Compile Remove="**\*.Modern.cs" Condition="'$(TargetFramework)' == 'net481'" />
+  </ItemGroup>
+</Project>

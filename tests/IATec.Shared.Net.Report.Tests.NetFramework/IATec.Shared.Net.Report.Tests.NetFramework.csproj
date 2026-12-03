@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net481</TargetFramework>
+    <!-- Core and QuestPdf list this assembly in InternalsVisibleTo (see their AssemblyInfo.cs). -->
+    <AssemblyName>IATec.Shared.Net.Report.Tests.NetFramework</AssemblyName>
+    <RootNamespace>IATec.Shared.Net.Report.Tests.NetFramework</RootNamespace>
+    <!-- QuestPDF native binaries exist for x64 and x86 only. -->
+    <PlatformTarget>x64</PlatformTarget>
+    <IsPackable>false</IsPackable>
+    <!-- Tests only run on Windows (.NET Framework). Elsewhere the project is compiled but skipped by `dotnet test`. -->
+    <IsTestProject Condition="'$(OS)' != 'Windows_NT'">false</IsTestProject>
+    <!-- CS0436: Core and QuestPdf expose their internal Compat copies to this assembly (InternalsVisibleTo); the local copy wins. -->
+    <NoWarn>$(NoWarn);CA2007;CA1707;CS1591;CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="FsCheck" />
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Net.Http" />
+    <Using Include="Xunit" />
+    <Using Include="System.Net.Http" />
+    <ProjectReference Include="..\..\src\IATec.Shared.Net.Report.Abstractions\IATec.Shared.Net.Report.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\IATec.Shared.Net.Report.Core\IATec.Shared.Net.Report.Core.csproj" />
+    <ProjectReference Include="..\..\src\IATec.Shared.Net.Report.QuestPdf\IATec.Shared.Net.Report.QuestPdf.csproj" />
+  </ItemGroup>
+  <!--
+    Shared tests: the same files run on net10.0 and net481 (AspNetCore, Samples, Architecture and Packaging
+    tests are net10.0-only). Tests that depend on net10.0 behavior (symbolic links, guarded remote transport) are excluded here and have
+    a net481 counterpart in NetFramework/.
+  -->
+  <ItemGroup>
+    <Compile Include="..\IATec.Shared.Net.Report.Tests.NetCore\Abstractions\**\*.cs" Link="Shared\Abstractions\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IATec.Shared.Net.Report.Tests.NetCore\Core\**\*.cs" Exclude="..\IATec.Shared.Net.Report.Tests.NetCore\Core\AssetSymlinkTests.cs;..\IATec.Shared.Net.Report.Tests.NetCore\Core\RemoteAssetTransportTests.cs" Link="Shared\Core\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\IATec.Shared.Net.Report.Tests.NetCore\QuestPdf\**\*.cs" Link="Shared\QuestPdf\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!--
+    The compiler needs the language-feature polyfills in this assembly too (records, init, required).
+    Shims are intentionally not imported: see TestShims.cs.
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\..\src\Compat\Polyfills\**\*.cs" Link="Compat\Polyfills\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

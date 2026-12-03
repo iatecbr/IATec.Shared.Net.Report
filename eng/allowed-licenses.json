@@ -1,0 +1,27 @@
+{
+  "allowed": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "MS-PL"
+  ],
+  "decisions": {
+    "QuestPDF": {
+      "license": "QuestPDF License",
+      "reason": "Custom license (Community, Professional or Enterprise). The consuming application must select a license explicitly; see THIRD-PARTY-NOTICES.md."
+    },
+    "Microsoft.NETFramework.ReferenceAssemblies": {
+      "license": "MIT",
+      "reason": "Build-time reference assemblies added by the .NET SDK for net481 (not shipped in the packages); the nuspec only has a licenseUrl."
+    },
+    "Microsoft.NETFramework.ReferenceAssemblies.net481": {
+      "license": "MIT",
+      "reason": "Build-time reference assemblies added by the .NET SDK for net481 (not shipped in the packages); the nuspec only has a licenseUrl."
+    },
+    "System.ValueTuple": {
+      "license": "MIT",
+      "reason": "Transitive dependency of System.Memory on net481; the nuspec only has a licenseUrl pointing to the dotnet/corefx MIT license."
+    }
+  }
+}
